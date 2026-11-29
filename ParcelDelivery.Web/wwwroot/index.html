@@ -1,0 +1,693 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tra cứu hành trình đơn hàng - ParcelDelivery</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Racing+Sans+One&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --vtp-red: #EE0033;
+            --vtp-red-dark: #c9002b;
+            --vtp-dark: #2c2f33;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #ffffff;
+            color: #333;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* 1. Top Header Đỏ */
+        .top-header {
+            background-color: var(--vtp-red);
+            padding: 12px 0;
+        }
+
+        .brand-logo {
+            color: #fff;
+            text-decoration: none;
+            font-family: 'Racing Sans One', sans-serif;
+            font-weight: 400;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+            .brand-logo img {
+                height: 38px;
+                object-fit: contain;
+            }
+
+        .btn-auth-pill {
+            background-color: #3a3d40;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+            .btn-auth-pill:hover {
+                background-color: #232527;
+                color: #fff;
+            }
+
+        /* 2. Menu Trắng */
+        .sub-navbar {
+            background-color: #fff;
+            border-bottom: 1px solid #eaeaea;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+
+            .sub-navbar .nav-link {
+                color: #555;
+                font-weight: 500;
+                font-size: 0.95rem;
+                padding: 14px 18px;
+                cursor: pointer;
+            }
+
+                .sub-navbar .nav-link:hover,
+                .sub-navbar .nav-link.active {
+                    color: var(--vtp-red);
+                }
+
+        /* 3. Hero Banner - CHÈN ẢNH NỀN TẠI ĐÂY (/images/banner.jpg) */
+        .hero-banner {
+            position: relative;
+            background-color: #162238;
+            background-image: linear-gradient(rgba(10, 20, 40, 0.55), rgba(10, 20, 40, 0.65)), url('/images/banner.jpg');
+            background-size: cover;
+            background-position: center;
+            min-height: 230px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #fff;
+        }
+
+            .hero-banner h1 {
+                font-size: 2rem;
+                font-weight: 700;
+                letter-spacing: 4px;
+                text-transform: uppercase;
+                margin-bottom: 10px;
+            }
+
+            .hero-banner p {
+                font-size: 1.05rem;
+                letter-spacing: 2px;
+                opacity: 0.92;
+                margin: 0;
+            }
+
+        /* 4. Breadcrumb */
+        .breadcrumb-bar {
+            background-color: #f4f4f4;
+            padding: 10px 0;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+            .breadcrumb-bar strong {
+                color: #222;
+            }
+
+        /* 5. Nút Đỏ chuẩn Viettel Post */
+        .btn-vtp {
+            background-color: var(--vtp-red);
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            padding: 10px 28px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+            .btn-vtp:hover {
+                background-color: var(--vtp-red-dark);
+                color: #fff;
+            }
+
+        /* Timeline hành trình */
+        .timeline-box {
+            border-left: 3px solid var(--vtp-red);
+            padding-left: 16px;
+            margin-left: 6px;
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 14px;
+        }
+
+            .timeline-item::before {
+                content: "";
+                position: absolute;
+                left: -23px;
+                top: 5px;
+                width: 11px;
+                height: 11px;
+                border-radius: 50%;
+                background-color: var(--vtp-red);
+                border: 2px solid #fff;
+                box-shadow: 0 0 0 2px var(--vtp-red);
+            }
+
+        /* Illustration placeholder */
+        .illustration-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 240px;
+        }
+
+            .illustration-wrap img {
+                max-width: 100%;
+                max-height: 290px;
+                object-fit: contain;
+            }
+
+        /* Admin / Shipper Cards */
+        .stat-card {
+            border: 1px solid #eee;
+            border-left: 4px solid var(--vtp-red);
+            border-radius: 6px;
+            background: #fff;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ================= 1. TOP HEADER ĐỎ ================= -->
+    <header class="top-header">
+        <div class="container d-flex justify-content-between align-items-center">
+            <!-- CHÈN LOGO TẠI /images/logo.png -->
+            <a href="#" class="brand-logo" onclick="showSection('tracking')">
+                <img src="/images/logo.png" alt="Logo" onerror="this.style.display='none'" />
+                <span>FerraShip</span>
+            </a>
+
+            <div class="d-flex align-items-center gap-3">
+                <span id="userInfo" class="text-white small fw-semibold hidden"></span>
+                <button id="btnOpenAuth" class="btn-auth-pill" data-bs-toggle="modal" data-bs-target="#authModal">
+                    <i class="bi bi-box-arrow-in-right me-1"></i> ĐĂNG KÝ / ĐĂNG NHẬP
+                </button>
+                <button id="btnLogout" class="btn-auth-pill hidden" onclick="logout()">
+                    <i class="bi bi-box-arrow-right me-1"></i> ĐĂNG XUẤT
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================= 2. MENU ĐIỀU HƯỚNG TRẮNG ================= -->
+    <nav class="sub-navbar">
+        <div class="container">
+            <ul class="nav justify-content-center flex-wrap">
+                <li class="nav-item">
+                    <a class="nav-link active" id="nav-tracking" onclick="showSection('tracking')">Trang chủ</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" onclick="showSection('tracking')">Tra cứu vận đơn</a>
+                </li>
+                <li class="nav-item hidden" id="nav-admin-wrap">
+                    <a class="nav-link" id="nav-admin" onclick="showSection('admin')">Quản trị hệ thống (Admin)</a>
+                </li>
+                <li class="nav-item hidden" id="nav-shipper-wrap">
+                    <a class="nav-link" id="nav-shipper" onclick="showSection('shipper')">Đơn giao của tôi (Shipper)</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/swagger" target="_blank">Swagger API <i class="bi bi-box-arrow-up-right small"></i></a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- ================= 3. HERO BANNER ================= -->
+    <section class="hero-banner">
+        <div class="container">
+            <h1 id="bannerTitle">TRA CỨU HÀNH TRÌNH ĐƠN HÀNG</h1>
+            <p id="bannerSub">"Đề tài môn lập trình cơ sở dữ liệu _ Nhóm 3"</p>
+        </div>
+    </section>
+
+    <!-- ================= 4. BREADCRUMB ================= -->
+    <div class="breadcrumb-bar">
+        <div class="container">
+            <strong>Trang chủ</strong> &raquo; <span id="breadcrumbCurrent">Tra cứu hành trình đơn hàng</span>
+        </div>
+    </div>
+
+    <!-- ================= 5. KHU VỰC TRA CỨU CÔNG KHAI ================= -->
+    <main class="container py-5">
+        <section id="section-tracking">
+            <div class="row align-items-center g-5">
+                <!-- Cột trái: Form tra cứu -->
+                <div class="col-lg-7">
+                    <h4 class="fw-semibold mb-1">Mã phiếu gửi</h4>
+                    <p class="text-muted small mb-3">(Tra nhiều bill bằng cách thêm dấu phẩy giữa các bill)</p>
+
+                    <div class="mb-3">
+                        <input type="text" id="trackCode" class="form-control form-control-lg"
+                               placeholder="VD: VN20261129A1B2, VN20261129C3D4"
+                               onkeydown="if(event.key==='Enter') trackParcel()" />
+                    </div>
+
+                    <button class="btn btn-vtp" onclick="trackParcel()">
+                        TRA CỨU <i class="bi bi-arrow-right ms-2"></i>
+                    </button>
+
+                    <!-- Kết quả tra cứu -->
+                    <div id="trackResult" class="mt-4"></div>
+                </div>
+
+                <!-- Cột phải: CHÈN HÌNH MINH HỌA TẠI /images/tracking-shipper.png -->
+                <div class="col-lg-5">
+                    <div class="illustration-wrap">
+                        <img src="/images/tracking-shipper.png" alt="Minh họa giao hàng"
+                             onerror="this.outerHTML='<div class=\'text-center text-muted p-4 border rounded bg-light w-100\'><i class=\'bi bi-truck display-1 text-danger\'></i><div class=\'mt-2 small\'>Chèn ảnh vào <code>wwwroot/images/tracking-shipper.png</code></div></div>'" />
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 6. KHU VỰC QUẢN TRỊ ADMIN ================= -->
+        <section id="section-admin" class="hidden">
+            <ul class="nav nav-tabs mb-4">
+                <li class="nav-item"><button class="nav-link active text-dark fw-semibold" data-bs-toggle="tab" data-bs-target="#tabParcels">Danh sách Vận đơn</button></li>
+                <li class="nav-item"><button class="nav-link text-dark fw-semibold" data-bs-toggle="tab" data-bs-target="#tabCreate">Tạo Vận đơn mới</button></li>
+                <li class="nav-item"><button class="nav-link text-dark fw-semibold" data-bs-toggle="tab" data-bs-target="#tabCod" onclick="loadCodPending()">Đối soát COD</button></li>
+                <li class="nav-item"><button class="nav-link text-dark fw-semibold" data-bs-toggle="tab" data-bs-target="#tabStats" onclick="loadReports()">Thống kê & Doanh thu</button></li>
+            </ul>
+
+            <div class="tab-content">
+                <!-- Tab 1: Danh sách vận đơn -->
+                <div class="tab-pane fade show active" id="tabParcels">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+                            <span class="fw-bold">Quản lý & Phân công Vận đơn</span>
+                            <button class="btn btn-sm btn-outline-danger" onclick="loadAllParcels()"><i class="bi bi-arrow-clockwise"></i> Tải lại</button>
+                        </div>
+                        <div class="card-body table-responsive">
+                            <table class="table table-hover align-middle small">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Mã vận đơn</th>
+                                        <th>Người gửi</th>
+                                        <th>Người nhận</th>
+                                        <th>Phí ship</th>
+                                        <th>COD</th>
+                                        <th>TT COD</th>
+                                        <th>Trạng thái</th>
+                                        <th>Phân công Shipper</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminParcelTable"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Tạo vận đơn -->
+                <div class="tab-pane fade" id="tabCreate">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-header bg-white fw-bold py-3">Tạo vận đơn mới</div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-4"><label class="form-label small">Tên người gửi</label><input id="cSenderName" class="form-control" /></div>
+                                <div class="col-md-4"><label class="form-label small">SĐT người gửi</label><input id="cSenderPhone" class="form-control" /></div>
+                                <div class="col-md-4"><label class="form-label small">Địa chỉ gửi</label><input id="cSenderAddr" class="form-control" /></div>
+                                <div class="col-md-4"><label class="form-label small">Tên người nhận</label><input id="cReceiverName" class="form-control" /></div>
+                                <div class="col-md-4"><label class="form-label small">SĐT người nhận</label><input id="cReceiverPhone" class="form-control" /></div>
+                                <div class="col-md-4"><label class="form-label small">Địa chỉ nhận</label><input id="cReceiverAddr" class="form-control" /></div>
+                                <div class="col-md-3"><label class="form-label small">Mô tả hàng</label><input id="cDesc" class="form-control" /></div>
+                                <div class="col-md-3"><label class="form-label small">Khối lượng (kg)</label><input id="cWeight" type="number" step="0.1" class="form-control" value="1" /></div>
+                                <div class="col-md-3"><label class="form-label small">Phí ship (VNĐ)</label><input id="cFee" type="number" class="form-control" value="30000" /></div>
+                                <div class="col-md-3"><label class="form-label small">Tiền thu hộ COD</label><input id="cCod" type="number" class="form-control" value="0" /></div>
+                            </div>
+                            <button class="btn btn-vtp mt-4" onclick="createParcel()">Tạo vận đơn</button>
+                            <div id="createMsg" class="mt-3 small"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 3: Đối soát COD -->
+                <div class="tab-pane fade" id="tabCod">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+                            <span class="fw-bold">Tiền thu hộ COD Shipper đang giữ</span>
+                            <span id="grandCodTotal" class="badge bg-danger fs-6">0 đ</span>
+                        </div>
+                        <div class="card-body" id="codContainer"></div>
+                    </div>
+                </div>
+
+                <!-- Tab 4: Thống kê -->
+                <div class="tab-pane fade" id="tabStats">
+                    <div class="row g-3" id="statsContainer"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 7. KHU VỰC SHIPPER ================= -->
+        <section id="section-shipper" class="hidden">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+                    <span class="fw-bold">Danh sách đơn hàng được phân công</span>
+                    <button class="btn btn-sm btn-outline-danger" onclick="loadMyTasks()"><i class="bi bi-arrow-clockwise"></i> Tải lại</button>
+                </div>
+                <div class="card-body table-responsive">
+                    <table class="table table-hover align-middle small">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Mã vận đơn</th>
+                                <th>Người nhận</th>
+                                <th>Địa chỉ giao</th>
+                                <th>COD</th>
+                                <th>Trạng thái</th>
+                                <th>Cập nhật tiến độ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="shipperTaskTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ================= MODAL ĐĂNG NHẬP / ĐĂNG KÝ ================= -->
+    <div class="modal fade" id="authModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-danger">Tài khoản hệ thống</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <ul class="nav nav-pills nav-fill mb-3">
+                        <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#pillLogin">Đăng nhập</button></li>
+                        <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#pillRegister">Đăng ký</button></li>
+                    </ul>
+                    <div class="tab-content">
+                        <!-- Form Đăng nhập -->
+                        <div class="tab-pane fade show active" id="pillLogin">
+                            <div class="mb-3"><label class="form-label small">Email</label><input type="email" id="loginEmail" class="form-control" placeholder="admin@gmail.com" /></div>
+                            <div class="mb-3"><label class="form-label small">Mật khẩu</label><input type="password" id="loginPassword" class="form-control" placeholder="password123" /></div>
+                            <button class="btn btn-vtp w-100" onclick="login()">Đăng nhập</button>
+                            <div id="loginMsg" class="text-danger small mt-2"></div>
+                        </div>
+                        <!-- Form Đăng ký -->
+                        <div class="tab-pane fade" id="pillRegister">
+                            <div class="mb-2"><input id="regName" class="form-control" placeholder="Họ và tên" /></div>
+                            <div class="mb-2"><input id="regPhone" class="form-control" placeholder="Số điện thoại" /></div>
+                            <div class="mb-2"><input id="regEmail" type="email" class="form-control" placeholder="Email" /></div>
+                            <div class="mb-2"><input id="regPass" type="password" class="form-control" placeholder="Mật khẩu (>= 6 ký tự)" /></div>
+                            <div class="mb-3">
+                                <select id="regRole" class="form-select">
+                                    <option value="Shipper">Nhân viên giao hàng (Shipper)</option>
+                                    <option value="Admin">Quản trị viên (Admin)</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-vtp w-100" onclick="register()">Tạo tài khoản</button>
+                            <div id="regMsg" class="small mt-2"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const API = "/api";
+        let token = localStorage.getItem("token") || "";
+        let currentUser = JSON.parse(localStorage.getItem("user") || "null");
+        let shippersList = [];
+
+        const fmtMoney = (v) => Number(v || 0).toLocaleString("vi-VN") + " đ";
+
+        async function apiFetch(path, options = {}) {
+            const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
+            if (token) headers["Authorization"] = `Bearer ${token}`;
+            const res = await fetch(API + path, { ...options, headers });
+            return await res.json();
+        }
+
+        function showSection(name) {
+            ["tracking", "admin", "shipper"].forEach(s => {
+                document.getElementById(`section-${s}`).classList.add("hidden");
+                const navEl = document.getElementById(`nav-${s}`);
+                if (navEl) navEl.classList.remove("active");
+            });
+            document.getElementById(`section-${name}`).classList.remove("hidden");
+            const activeNav = document.getElementById(`nav-${name}`);
+            if (activeNav) activeNav.classList.add("active");
+
+            const titles = {
+                tracking: ["TRA CỨU HÀNH TRÌNH ĐƠN HÀNG", "Tra cứu hành trình đơn hàng"],
+                admin: ["QUẢN TRỊ VẬN ĐƠN & ĐỐI SOÁT", "Quản trị hệ thống (Admin)"],
+                shipper: ["NHIỆM VỤ GIAO HÀNG", "Đơn giao của tôi (Shipper)"]
+            };
+            document.getElementById("bannerTitle").innerText = titles[name][0];
+            document.getElementById("breadcrumbCurrent").innerText = titles[name][1];
+        }
+
+        // 1. Tra cứu 1 hoặc nhiều mã (cách nhau bằng dấu phẩy)
+        async function trackParcel() {
+            const raw = document.getElementById("trackCode").value.trim();
+            const box = document.getElementById("trackResult");
+            if (!raw) return;
+
+            const codes = raw.split(",").map(c => c.trim()).filter(Boolean);
+            box.innerHTML = `<div class="text-muted small">Đang tra cứu...</div>`;
+
+            const htmlParts = [];
+            for (const code of codes) {
+                const rsp = await apiFetch(`/Parcels/track/${encodeURIComponent(code)}`);
+                if (!rsp.success) {
+                    htmlParts.push(`<div class="alert alert-danger py-2"><strong>${code}:</strong> ${rsp.message}</div>`);
+                    continue;
+                }
+                const d = rsp.data;
+                const items = d.timeline.map(t => `
+              <div class="timeline-item">
+                <div class="fw-semibold">${t.status} <span class="text-muted fw-normal small">(${new Date(t.createdAt).toLocaleString("vi-VN")})</span></div>
+                <div class="small text-secondary">${t.location || ""} ${t.note ? "— " + t.note : ""}</div>
+              </div>`).join("");
+
+                htmlParts.push(`
+              <div class="card border mb-3">
+                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                  <span><strong>${d.trackingCode}</strong> | ${d.senderName} &rarr; ${d.receiverName}</span>
+                  <span class="badge bg-danger">${d.currentStatus}</span>
+                </div>
+                <div class="card-body"><div class="timeline-box">${items}</div></div>
+              </div>`);
+            }
+            box.innerHTML = htmlParts.join("");
+        }
+
+        // 2. Đăng nhập / Đăng ký / Đăng xuất
+        async function login() {
+            const email = document.getElementById("loginEmail").value.trim();
+            const password = document.getElementById("loginPassword").value;
+            const rsp = await apiFetch("/Auth/login", { method: "POST", body: JSON.stringify({ email, password }) });
+            if (!rsp.success) {
+                document.getElementById("loginMsg").innerText = rsp.message;
+                return;
+            }
+            token = rsp.data.token;
+            currentUser = rsp.data.user;
+            localStorage.setItem("token", token);
+            localStorage.setItem("user", JSON.stringify(currentUser));
+            bootstrap.Modal.getInstance(document.getElementById("authModal")).hide();
+            renderRoleUI();
+        }
+
+        async function register() {
+            const body = {
+                fullName: document.getElementById("regName").value.trim(),
+                phone: document.getElementById("regPhone").value.trim(),
+                email: document.getElementById("regEmail").value.trim(),
+                password: document.getElementById("regPass").value,
+                role: document.getElementById("regRole").value
+            };
+            const rsp = await apiFetch("/Auth/register", { method: "POST", body: JSON.stringify(body) });
+            document.getElementById("regMsg").innerHTML = rsp.success
+                ? `<span class="text-success">Đăng ký thành công! Bạn có thể chuyển sang tab Đăng nhập.</span>`
+                : `<span class="text-danger">${rsp.message || "Vui lòng kiểm tra lại thông tin"}</span>`;
+        }
+
+        function logout() {
+            localStorage.clear();
+            token = "";
+            currentUser = null;
+            location.reload();
+        }
+
+        async function renderRoleUI() {
+            if (!currentUser) return;
+            document.getElementById("btnOpenAuth").classList.add("hidden");
+            document.getElementById("btnLogout").classList.remove("hidden");
+            document.getElementById("userInfo").classList.remove("hidden");
+            document.getElementById("userInfo").innerText = `${currentUser.fullName} (${currentUser.role})`;
+
+            if (currentUser.role === "Admin") {
+                document.getElementById("nav-admin-wrap").classList.remove("hidden");
+                await loadShippers();
+                await loadAllParcels();
+                showSection("admin");
+            } else {
+                document.getElementById("nav-shipper-wrap").classList.remove("hidden");
+                await loadMyTasks();
+                showSection("shipper");
+            }
+        }
+
+        // 3. Chức năng Admin
+        async function loadShippers() {
+            const rsp = await apiFetch("/Auth/shippers");
+            shippersList = rsp.data || [];
+        }
+
+        async function loadAllParcels() {
+            const rsp = await apiFetch("/Parcels");
+            const rows = (rsp.data || []).map(p => {
+                const opts = shippersList.map(s => `<option value="${s.id}">${s.fullName}</option>`).join("");
+                return `<tr>
+              <td>${p.id}</td>
+              <td class="fw-bold text-danger">${p.trackingCode}</td>
+              <td>${p.senderName}</td>
+              <td>${p.receiverName}<br/><span class="text-muted">${p.receiverPhone}</span></td>
+              <td>${fmtMoney(p.shippingFee)}</td>
+              <td>${fmtMoney(p.codAmount)}</td>
+              <td><span class="badge bg-secondary">${p.codStatus}</span></td>
+              <td><span class="badge bg-primary">${p.currentStatus}</span></td>
+              <td>
+                <div class="input-group input-group-sm">
+                  <select id="shipper-${p.id}" class="form-select">${opts}</select>
+                  <button class="btn btn-outline-danger" onclick="assignShipper(${p.id})">Giao</button>
+                </div>
+              </td>
+            </tr>`;
+            }).join("");
+            document.getElementById("adminParcelTable").innerHTML = rows || `<tr><td colspan="9" class="text-center">Chưa có vận đơn</td></tr>`;
+        }
+
+        async function createParcel() {
+            const body = {
+                senderName: document.getElementById("cSenderName").value,
+                senderPhone: document.getElementById("cSenderPhone").value,
+                senderAddress: document.getElementById("cSenderAddr").value,
+                receiverName: document.getElementById("cReceiverName").value,
+                receiverPhone: document.getElementById("cReceiverPhone").value,
+                receiverAddress: document.getElementById("cReceiverAddr").value,
+                description: document.getElementById("cDesc").value,
+                weightKg: Number(document.getElementById("cWeight").value),
+                shippingFee: Number(document.getElementById("cFee").value),
+                codAmount: Number(document.getElementById("cCod").value)
+            };
+            const rsp = await apiFetch("/Parcels", { method: "POST", body: JSON.stringify(body) });
+            document.getElementById("createMsg").innerHTML = rsp.success
+                ? `<div class="alert alert-success py-2">Tạo thành công! Mã vận đơn: <strong>${rsp.data.trackingCode}</strong></div>`
+                : `<div class="alert alert-danger py-2">${rsp.message || "Vui lòng nhập đầy đủ thông tin"}</div>`;
+            if (rsp.success) loadAllParcels();
+        }
+
+        async function assignShipper(parcelId) {
+            const shipperId = Number(document.getElementById(`shipper-${parcelId}`).value);
+            const rsp = await apiFetch("/Deliveries/assign", { method: "POST", body: JSON.stringify({ parcelId, shipperId }) });
+            alert(rsp.message);
+        }
+
+        async function loadCodPending() {
+            const rsp = await apiFetch("/Reports/cod-pending");
+            const d = rsp.data;
+            document.getElementById("grandCodTotal").innerText = fmtMoney(d.grandTotalCodPending);
+            const html = (d.shippers || []).map(s => {
+                const ids = s.parcels.map(x => x.id);
+                return `<div class="border rounded p-3 mb-2 d-flex justify-content-between align-items-center">
+              <div>
+                <strong>${s.shipperName}</strong> (${s.shipperPhone}) — ${s.totalParcels} đơn<br/>
+                <span class="text-danger fw-bold">Cần nộp: ${fmtMoney(s.totalCodAmount)}</span>
+              </div>
+              <button class="btn btn-vtp btn-sm" onclick="reconcileCod([${ids.join(",")}])">Xác nhận đã thu tiền</button>
+            </div>`;
+            }).join("");
+            document.getElementById("codContainer").innerHTML = html || `<div class="text-muted">Không có khoản COD nào chờ đối soát.</div>`;
+        }
+
+        async function reconcileCod(parcelIds) {
+            const rsp = await apiFetch("/Reports/cod-reconcile", { method: "POST", body: JSON.stringify({ parcelIds }) });
+            alert(rsp.message);
+            loadCodPending();
+        }
+
+        async function loadReports() {
+            const [sumRsp, revRsp] = await Promise.all([apiFetch("/Reports/delivery-summary"), apiFetch("/Reports/revenue")]);
+            const s = sumRsp.data, r = revRsp.data;
+            document.getElementById("statsContainer").innerHTML = `
+            <div class="col-md-3"><div class="stat-card p-3 shadow-sm"><small class="text-muted">Tổng vận đơn</small><h3 class="mt-1 mb-0">${s.totalParcels}</h3></div></div>
+            <div class="col-md-3"><div class="stat-card p-3 shadow-sm"><small class="text-muted">Tỷ lệ giao thành công</small><h3 class="mt-1 mb-0 text-success">${s.successRatePercent}%</h3></div></div>
+            <div class="col-md-3"><div class="stat-card p-3 shadow-sm"><small class="text-muted">Doanh thu phí ship</small><h3 class="mt-1 mb-0 text-danger">${fmtMoney(r.totalShippingFeeRevenue)}</h3></div></div>
+            <div class="col-md-3"><div class="stat-card p-3 shadow-sm"><small class="text-muted">COD đã đối soát</small><h3 class="mt-1 mb-0">${fmtMoney(r.codReconciled)}</h3></div></div>`;
+        }
+
+        // 4. Chức năng Shipper
+        async function loadMyTasks() {
+            const rsp = await apiFetch("/Deliveries/my-tasks");
+            const rows = (rsp.data || []).map(p => `<tr>
+            <td class="fw-bold text-danger">${p.trackingCode}</td>
+            <td>${p.receiverName}<br/><span class="text-muted">${p.receiverPhone}</span></td>
+            <td>${p.receiverAddress}</td>
+            <td>${fmtMoney(p.codAmount)}</td>
+            <td><span class="badge bg-info text-dark">${p.currentStatus}</span></td>
+            <td class="d-flex gap-1 flex-wrap">
+              <button class="btn btn-sm btn-outline-primary" onclick="updateStatus(${p.id}, 'PickedUp')">Lấy hàng</button>
+              <button class="btn btn-sm btn-outline-secondary" onclick="updateStatus(${p.id}, 'InWarehouse')">Đến kho</button>
+              <button class="btn btn-sm btn-outline-warning" onclick="updateStatus(${p.id}, 'OutForDelivery')">Đang giao</button>
+              <button class="btn btn-sm btn-success" onclick="updateStatus(${p.id}, 'Delivered')">Thành công</button>
+              <button class="btn btn-sm btn-danger" onclick="reportFail(${p.id})">Thất bại/Hoàn</button>
+            </td>
+          </tr>`).join("");
+            document.getElementById("shipperTaskTable").innerHTML = rows || `<tr><td colspan="6" class="text-center">Bạn chưa được phân công đơn nào</td></tr>`;
+        }
+
+        async function updateStatus(parcelId, newStatus) {
+            const location = prompt("Nhập vị trí hiện tại:", "TP.HCM") || "";
+            const note = prompt("Ghi chú:", "") || "";
+            const rsp = await apiFetch(`/Deliveries/${parcelId}/status`, {
+                method: "PATCH", body: JSON.stringify({ newStatus, location, note })
+            });
+            alert(rsp.message);
+            loadMyTasks();
+        }
+
+        async function reportFail(parcelId) {
+            const isReturn = confirm("Bấm OK để đánh dấu HOÀN HÀNG (Returned), bấm Cancel để đánh dấu GIAO THẤT BẠI (Failed).");
+            const reason = prompt("Nhập lý do bắt buộc:");
+            if (!reason) return;
+            const rsp = await apiFetch(`/Deliveries/${parcelId}/fail`, {
+                method: "POST", body: JSON.stringify({ status: isReturn ? "Returned" : "Failed", reason, location: "TP.HCM" })
+            });
+            alert(rsp.message);
+            loadMyTasks();
+        }
+
+        renderRoleUI();
+    </script>
+</body>
+</html>
